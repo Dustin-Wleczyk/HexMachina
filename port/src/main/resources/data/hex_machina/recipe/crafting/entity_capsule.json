@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "000",
+    "-A-",
+    "###"
+  ],
+  "key": {
+    "0": "minecraft:amethyst_shard",
+    "-": "#c:ingots/gold",
+    "A": "hexcasting:amethyst_dust",
+    "#": "hexcasting:slate"
+  },
+  "result": {
+    "count": 1,
+    "id": "hex_machina:entity_capsule"
+  }
+}

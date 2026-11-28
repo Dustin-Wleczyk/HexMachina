@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/OHakimen/HexMachina.git",
+  "pinned_revision": "b5f79afa41f26d9ecc6319a162c983f9f3ef7180",
+  "original_notice_files": {
+    "LICENSE.txt": "ef0fe65b22ebea8f2c40589d772d9cf5d4aa69a5a53485b0af0db62dade7b200"
+  },
+  "target": {
+    "minecraft": "26.3",
+    "neoforge": "26.3.0.98",
+    "java": 25
+  },
+  "reference_rc3_jar": "hexmachina-1.0.0+26.3.1.dev.sha256-879cce8d4c34.jar",
+  "reference_rc3_sha256": "879cce8d4c342e119c1599d7eb188749938f7774a274a7f2bc2f2c613a4f82c9",
+  "upstream_author_attribution": "Unnamed in the 2025 copyright line. Upstream credits Haki.",
+  "locked_input_manifest": "dependency-lock.json",
+  "additional_packaged_notices": []
+}

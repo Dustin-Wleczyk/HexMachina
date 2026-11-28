@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " #x",
+    "#z#",
+    "y# "
+  ],
+  "key": {
+    "x": "minecraft:amethyst_shard",
+    "#": "hexcasting:slate",
+    "y": "hexcasting:focus",
+    "z": "hexcasting:charged_amethyst"
+  },
+  "result": {
+    "count": 1,
+    "id": "hex_machina:amethyst_bullet/target_projectile"
+  }
+}

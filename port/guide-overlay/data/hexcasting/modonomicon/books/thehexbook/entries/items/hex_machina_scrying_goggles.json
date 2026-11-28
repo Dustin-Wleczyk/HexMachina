@@ -1,0 +1,34 @@
+{
+  "category": "hexcasting:items",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "hex_machina:scrying_goggles"
+  },
+  "id": "hexcasting:items/hex_machina_scrying_goggles",
+  "name": "hex_machina.entry.items.scrying_goggles",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "dust",
+      "item": {
+        "id": "hex_machina:scrying_goggles"
+      },
+      "text": "guide.hex_machina.items.scrying_goggles.0.text",
+      "title": "",
+      "type": "modonomicon:spotlight"
+    }
+  ],
+  "sort_number": 0,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

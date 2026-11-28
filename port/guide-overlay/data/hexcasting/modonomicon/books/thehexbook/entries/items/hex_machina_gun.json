@@ -1,0 +1,76 @@
+{
+  "category": "hexcasting:items",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "hex_machina:hex_gun"
+  },
+  "id": "hexcasting:items/hex_machina_gun",
+  "name": "hex_machina.entry.items.gun",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:hex_gun",
+      "item": {
+        "id": "hex_machina:hex_gun"
+      },
+      "text": "guide.hex_machina.items.gun.0.text",
+      "title": "",
+      "type": "modonomicon:spotlight"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:amethyst_bullet",
+      "item": {
+        "id": "hex_machina:amethyst_bullet"
+      },
+      "text": "guide.hex_machina.items.gun.1.text",
+      "title": "",
+      "type": "modonomicon:spotlight"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "dust",
+      "item": {
+        "id": "hex_machina:amethyst_bullet/target_projectile"
+      },
+      "text": "guide.hex_machina.items.gun.2.text",
+      "title": "",
+      "type": "modonomicon:spotlight"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:amethyst_bullet/block_projectile",
+      "item": {
+        "id": "hex_machina:amethyst_bullet/block_projectile"
+      },
+      "text": "guide.hex_machina.items.gun.3.text",
+      "title": "",
+      "type": "modonomicon:spotlight"
+    }
+  ],
+  "sort_number": 0,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

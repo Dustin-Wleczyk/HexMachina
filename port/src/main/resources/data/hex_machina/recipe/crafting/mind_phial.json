@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " #O",
+    "#A#",
+    " # "
+  ],
+  "key": {
+    "#": "#c:glass_blocks",
+    "O": "minecraft:gold_nugget",
+    "A": "hexcasting:quenched_allay"
+  },
+  "result": {
+    "count": 1,
+    "id": "hex_machina:mind_phial"
+  }
+}

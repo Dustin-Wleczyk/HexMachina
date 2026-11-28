@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#A#",
+    "-- ",
+    "x, "
+  ],
+  "key": {
+    "x": "hexcasting:edified_planks",
+    "#": "#c:ingots/iron",
+    "A": "minecraft:amethyst_block",
+    "-": "#c:ingots/gold",
+    ",": "minecraft:iron_nugget"
+  },
+  "result": {
+    "count": 1,
+    "id": "hex_machina:hex_gun"
+  }
+}

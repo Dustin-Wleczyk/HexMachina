@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="hexmachina_acceptance"
+version="1"
+displayName="Disposable HexMachina Acceptance Fixture"
+[[dependencies.hexmachina_acceptance]]
+modId="hex_machina"
+type="required"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"

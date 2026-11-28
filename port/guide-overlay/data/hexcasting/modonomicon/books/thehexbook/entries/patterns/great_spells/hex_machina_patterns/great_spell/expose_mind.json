@@ -1,0 +1,33 @@
+{
+  "category": "hexcasting:patterns/great_spells",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "hex_machina:mind_phial"
+  },
+  "id": "hexcasting:patterns/great_spells/hex_machina_patterns/great_spell/expose_mind",
+  "name": "hex_machina.entry.patterns.expose_mind",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:expose_mind",
+      "input": "guide.hex_machina.patterns.great_spell.expose_mind.0.input",
+      "op_id": "hex_machina:expose_mind",
+      "output": "",
+      "text": "guide.hex_machina.patterns.great_spell.expose_mind.0.text",
+      "type": "hexcasting:pattern"
+    }
+  ],
+  "sort_number": 0,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

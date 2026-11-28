@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="hex_machina"
+version="1.0.0+26.3.1"
+displayName="Hex Machina"
+authors="Haki"
+description='''Guns, bullets, mind phials and entity capsules for Hex Casting.'''
+[[dependencies.hex_machina]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.98]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hex_machina]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hex_machina]]
+modId="hexcasting"
+type="required"
+versionRange="[1.0.0]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.hex_machina]]
+modId="kotlinforforge"
+type="required"
+versionRange="[6.4.0,)"
+ordering="AFTER"
+side="BOTH"
+
+
+[[mixins]]
+config="hex_machina.mixins.json"

@@ -1,0 +1,59 @@
+{
+  "category": "hexcasting:patterns",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "hex_machina:entity_capsule"
+  },
+  "id": "hexcasting:patterns/hex_machina_entity_capsule",
+  "name": "hex_machina.entry.patterns.entity_capsule",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:contain",
+      "input": "guide.hex_machina.patterns.entity_capsule.0.input",
+      "op_id": "hex_machina:contain",
+      "output": "",
+      "text": "guide.hex_machina.patterns.entity_capsule.0.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:release",
+      "input": "guide.hex_machina.patterns.entity_capsule.1.input",
+      "op_id": "hex_machina:release",
+      "output": "",
+      "text": "guide.hex_machina.patterns.entity_capsule.1.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:capsule/has_entity",
+      "input": "",
+      "op_id": "hex_machina:capsule/has_entity",
+      "output": "guide.hex_machina.patterns.entity_capsule.2.output",
+      "text": "guide.hex_machina.patterns.entity_capsule.2.text",
+      "type": "hexcasting:pattern"
+    }
+  ],
+  "sort_number": 0,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

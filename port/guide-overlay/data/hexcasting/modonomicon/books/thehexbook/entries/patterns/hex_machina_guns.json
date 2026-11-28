@@ -1,0 +1,81 @@
+{
+  "category": "hexcasting:patterns",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "hex_machina:hex_gun"
+  },
+  "id": "hexcasting:patterns/hex_machina_guns",
+  "name": "hex_machina.entry.patterns.gun",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:current_bullet",
+      "input": "",
+      "op_id": "hex_machina:current_bullet",
+      "output": "guide.hex_machina.patterns.guns.0.output",
+      "text": "guide.hex_machina.patterns.guns.0.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:next_bullet",
+      "op_id": "hex_machina:next_bullet",
+      "text": "guide.hex_machina.patterns.guns.1.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:previous_bullet",
+      "op_id": "hex_machina:previous_bullet",
+      "text": "guide.hex_machina.patterns.guns.2.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:roulette",
+      "input": "guide.hex_machina.patterns.guns.3.input",
+      "op_id": "hex_machina:roulette",
+      "output": "",
+      "text": "guide.hex_machina.patterns.guns.3.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hex_machina:get_bullet",
+      "input": "",
+      "op_id": "hex_machina:get_bullet",
+      "output": "guide.hex_machina.patterns.guns.4.output",
+      "text": "guide.hex_machina.patterns.guns.4.text",
+      "type": "hexcasting:pattern"
+    }
+  ],
+  "sort_number": 0,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

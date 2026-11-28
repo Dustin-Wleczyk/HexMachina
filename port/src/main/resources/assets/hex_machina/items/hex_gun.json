@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "hex_machina:item/hex_gun"
+  }
+}
