@@ -9,6 +9,7 @@
     "neoforge": "26.3.0.98",
     "java": 25
   },
+  "neoforge_compatibility": "[26.3.0.98,26.3.0.102]",
   "reference_rc3_jar": "hexmachina-1.0.0+26.3.1.dev.sha256-879cce8d4c34.jar",
   "reference_rc3_sha256": "879cce8d4c342e119c1599d7eb188749938f7774a274a7f2bc2f2c613a4f82c9",
   "upstream_author_attribution": "Unnamed in the 2025 copyright line. Upstream credits Haki.",

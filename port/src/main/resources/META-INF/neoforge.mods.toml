@@ -10,7 +10,7 @@ description='''Guns, bullets, mind phials and entity capsules for Hex Casting.''
 [[dependencies.hex_machina]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.98]"
+versionRange="[26.3.0.98,26.3.0.102]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.hex_machina]]
