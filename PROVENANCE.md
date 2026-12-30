@@ -4,4 +4,4 @@ Based on upstream revision `b5f79afa41f26d9ecc6319a162c983f9f3ef7180`. [Pinned o
 
 Keep the hex_machina mod ID, Haki’s verbatim MIT notice, original content assets, immutable gun cylinder data and entity codecs. NeoForge owns equipment, menu and projectile registration.
 
-[Build and installation instructions](../README.md)
+[Build and installation instructions](README.md)

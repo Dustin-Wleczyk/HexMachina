@@ -1,26 +1,23 @@
 package com.hakimen.hex_machina.common.entity;
 
 import at.petrak.hexcasting.api.casting.ParticleSpray;
-import at.petrak.hexcasting.api.casting.eval.SpecialPatterns;
+import at.petrak.hexcasting.common.lib.hex.HexActions;
 import at.petrak.hexcasting.api.casting.eval.vm.CastingVM;
 import at.petrak.hexcasting.api.casting.iota.*;
-import at.petrak.hexcasting.api.utils.NBTHelper;
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds;
 import at.petrak.hexcasting.common.msgs.MsgNewSpiralPatternsS2C;
-import at.petrak.hexcasting.xplat.IXplatAbstractions;
+import at.petrak.hexcasting.api.HexAPI;
 import com.hakimen.hex_machina.common.hex.envs.BulletProjectileEnv;
-import com.hakimen.hex_machina.common.items.HexGunItem;
+import com.hakimen.hex_machina.common.items.LegacyGunData;
 import com.hakimen.hex_machina.common.registry.EntityRegister;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,12 +36,16 @@ public class BulletProjectile extends ThrowableProjectile {
     public static final String BLOCK_CAST = "BlockCast";
     public static final String PLAYER = "Player";
     public static final String GUN = "Gun";
+    private static final String SHOT_HAND = "ShotHand";
 
 
     List<Iota> iotasToCast;
-    ItemStack gun;
+    ItemStack gun = ItemStack.EMPTY;
     UUID player;
     boolean isBlockCast;
+    private InteractionHand shotHand;
+    private List<CompoundTag> unreadableProgram;
+    private CompoundTag unreadableGun;
 
     public BulletProjectile(Level level) {
         super(EntityRegister.BULLET_PROJECTILE.get(), level);
@@ -61,62 +62,62 @@ public class BulletProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        var patsTag = NBTHelper.getList(compoundTag,BULLET_DATA, Tag.TAG_COMPOUND);
-
-        if (patsTag != null) {
-            var out = new ArrayList<Iota>();
-            for (var patTag : patsTag) {
-                CompoundTag tag = NBTHelper.getAsCompound(patTag);
-                out.add(IotaType.deserialize(tag, (ServerLevel) level()));
-            }
-            iotasToCast = out;
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        var raw = input.read(BULLET_DATA, CompoundTag.CODEC.listOf()).orElse(List.of());
+        unreadableProgram = null;
+        if (level() instanceof ServerLevel world && raw.stream().anyMatch(iota -> iota.contains("hexcasting:type"))) {
+            var list = new ListTag();
+            list.addAll(raw);
+            iotasToCast = LegacyGunData.readProgram(list, world);
+            if (iotasToCast == null) unreadableProgram = raw;
+        } else {
+            iotasToCast = new ArrayList<>(input.read(BULLET_DATA, IotaType.TYPED_CODEC.listOf()).orElse(List.of()));
         }
-
-        if(NBTHelper.hasUUID(compoundTag, PLAYER)) {
-            player = NBTHelper.getUUID(compoundTag, PLAYER);
+        player = input.read(PLAYER, net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        var savedGun = input.read(GUN, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        unreadableGun = null;
+        if (level() instanceof ServerLevel world && savedGun.contains("Count")) {
+            gun = LegacyGunData.restoreStack(savedGun, world);
+            if (gun.isEmpty()) unreadableGun = savedGun;
+            else LegacyGunData.restoreGun(gun, world);
+        } else {
+            gun = input.read(GUN, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         }
-        if(NBTHelper.hasCompound(compoundTag,GUN)){
-            gun = ItemStack.of(NBTHelper.getCompound(compoundTag, GUN));
-        }
-        isBlockCast = NBTHelper.getBoolean(compoundTag,BLOCK_CAST);
+        isBlockCast = input.getBooleanOr(BLOCK_CAST, false);
+        shotHand = switch (input.getStringOr(SHOT_HAND, "")) {
+            case "main" -> InteractionHand.MAIN_HAND;
+            case "off" -> InteractionHand.OFF_HAND;
+            default -> null;
+        };
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        ListTag list = new ListTag();
-
-        if(iotasToCast != null){
-            for (var iota : iotasToCast) {
-                CompoundTag tag = IotaType.serialize(iota);
-                list.add(tag);
-            }
-        }
-
-        if(player != null){
-            NBTHelper.putUUID(compoundTag, PLAYER, player);
-        }
-
-        NBTHelper.putList(compoundTag, BULLET_DATA, list);
-
-        if(gun != null){
-            NBTHelper.putCompound(compoundTag, GUN, gun.save(new CompoundTag()));
-        }
-
-        NBTHelper.putBoolean(compoundTag,BLOCK_CAST, isBlockCast);
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (unreadableProgram != null) output.store(BULLET_DATA, CompoundTag.CODEC.listOf(), unreadableProgram);
+        else output.store(BULLET_DATA, IotaType.TYPED_CODEC.listOf(), iotasToCast == null ? List.of() : iotasToCast);
+        if (player != null) output.store(PLAYER, net.minecraft.core.UUIDUtil.CODEC, player);
+        if (unreadableGun != null) output.store(GUN, CompoundTag.CODEC, unreadableGun);
+        else if (gun != null) output.store(GUN, ItemStack.OPTIONAL_CODEC, gun);
+        output.putBoolean(BLOCK_CAST, isBlockCast);
+        if (shotHand != null) output.putString(SHOT_HAND, shotHand == InteractionHand.MAIN_HAND ? "main" : "off");
     }
 
+    public void setShotHand(InteractionHand hand) {
+        shotHand = hand;
+    }
 
     @Override
     protected void onHitEntity(EntityHitResult entityHitResult) {
-        if(!this.level().isClientSide && !isBlockCast && entityHitResult.getType() == HitResult.Type.ENTITY){
+        if(!this.level().isClientSide() && !isBlockCast && entityHitResult.getType() == HitResult.Type.ENTITY){
             castIota(List.of(
-                    new PatternIota(SpecialPatterns.CONSIDERATION),
+                    new PatternIota(HexActions.ESCAPE.value().prototype()),
                     new EntityIota(entityHitResult.getEntity())
             ));
         }
@@ -128,13 +129,13 @@ public class BulletProjectile extends ThrowableProjectile {
         super.onHitBlock(blockHitResult);
         if(isBlockCast && blockHitResult.getType() == HitResult.Type.BLOCK){
             castIota(List.of(
-                    new PatternIota(SpecialPatterns.CONSIDERATION),
-                    new Vec3Iota(blockHitResult.getBlockPos().getCenter())
+                    new PatternIota(HexActions.ESCAPE.value().prototype()),
+                    new Vec3Iota(Vec3.atCenterOf(blockHitResult.getBlockPos()))
             ));
         }
         if(!isBlockCast){
             castIota(List.of(
-                    new PatternIota(SpecialPatterns.CONSIDERATION),
+                    new PatternIota(HexActions.ESCAPE.value().prototype()),
                     new NullIota()
             ));
         }
@@ -163,31 +164,16 @@ public class BulletProjectile extends ThrowableProjectile {
     }
 
     public void castIota(List<Iota> extension) {
-
-        if(iotasToCast == null) return;
-
-        if(level().isClientSide) return;
-
-        ServerLevel serverLevel = (ServerLevel) level();
-
-        if(player == null) return;
-
-        Player caster = serverLevel.getPlayerByUUID(player);
-
-        if(caster == null) return;
-
-        List<Iota> holder = iotasToCast;
-
-        for (int i = 0; i < extension.size(); i++) {
-            Iota iota = extension.get(i);
-            holder.add(i, iota);
-        }
+        if (!(level() instanceof ServerLevel serverLevel) || isRemoved()) return;
         discard();
-
-        var sPlayer = (ServerPlayer) caster;
-        var ctx = new BulletProjectileEnv(sPlayer, caster.getItemInHand(InteractionHand.MAIN_HAND) == gun ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, this, gun, gun.getOrCreateTag().getInt(HexGunItem.BULLET_SLOT));
+        if (player == null || iotasToCast == null || !(serverLevel.getPlayerByUUID(player) instanceof ServerPlayer sPlayer)) return;
+        var holder = new ArrayList<>(extension);
+        holder.addAll(iotasToCast);
+        var hand = shotHand != null ? shotHand
+            : sPlayer.getMainHandItem() == gun ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        var ctx = new BulletProjectileEnv(sPlayer, hand, this, gun, com.hakimen.hex_machina.common.items.GunData.slot(gun));
         var vm = CastingVM.empty(ctx);
-        var clientView = vm.queueExecuteAndWrapIotas(holder, sPlayer.serverLevel());
+        var clientView = vm.queueExecuteAndWrapIotas(holder, sPlayer.level());
 
         var patterns = holder.stream()
                 .filter(i -> i instanceof PatternIota)
@@ -195,17 +181,17 @@ public class BulletProjectile extends ThrowableProjectile {
                 .toList();
 
         var packet = new MsgNewSpiralPatternsS2C(sPlayer.getUUID(), patterns, 140);
-        IXplatAbstractions.INSTANCE.sendPacketToPlayer(sPlayer, packet);
-        IXplatAbstractions.INSTANCE.sendPacketTracking(sPlayer, packet);
+        HexAPI.instance().sendPacketToPlayer(sPlayer, packet);
+        HexAPI.instance().sendPacketTracking(sPlayer, packet);
 
         if (clientView.getResolutionType().getSuccess()) {
             // Somehow we lost spraying particles on each new pattern, so do it here
             // this also nicely prevents particle spam on trinkets
-            new ParticleSpray(caster.position(), new Vec3(0.0, 1.5, 0.0), 0.4, Math.PI / 3, 30)
-                    .sprayParticles(sPlayer.serverLevel(), ctx.getPigment());
+            new ParticleSpray(sPlayer.position(), new Vec3(0.0, 1.5, 0.0), 0.4, Math.PI / 3, 30)
+                    .sprayParticles(sPlayer.level(), ctx.getPigment());
         }
 
-        var sound = HexEvalSounds.SPELL.sound();
+        var sound = HexEvalSounds.SPELL.get().sound();
         if (sound != null) {
             var soundPos = this.position();
             sPlayer.level().playSound(null, soundPos.x, soundPos.y, soundPos.z,
@@ -219,6 +205,7 @@ public class BulletProjectile extends ThrowableProjectile {
 
     public BulletProjectile setIotasToCast(List<Iota> iotasToCast) {
         this.iotasToCast = iotasToCast;
+        unreadableProgram = null;
         return this;
     }
 
@@ -228,6 +215,7 @@ public class BulletProjectile extends ThrowableProjectile {
 
     public BulletProjectile setGun(ItemStack gun) {
         this.gun = gun;
+        unreadableGun = null;
         return this;
     }
 

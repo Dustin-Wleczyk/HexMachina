@@ -5,7 +5,7 @@ import at.petrak.hexcasting.api.casting.eval.env.PlayerBasedCastEnv;
 import at.petrak.hexcasting.api.casting.iota.PatternIota;
 import at.petrak.hexcasting.api.pigment.FrozenPigment;
 import at.petrak.hexcasting.common.msgs.MsgNewSpiralPatternsS2C;
-import at.petrak.hexcasting.xplat.IXplatAbstractions;
+import at.petrak.hexcasting.api.HexAPI;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -29,8 +29,8 @@ public class GunEnv extends PlayerBasedCastEnv {
             var packet = new MsgNewSpiralPatternsS2C(
                     this.caster.getUUID(), List.of(patternIota.getPattern()), 140
             );
-            IXplatAbstractions.INSTANCE.sendPacketToPlayer(this.caster, packet);
-            IXplatAbstractions.INSTANCE.sendPacketTracking(this.caster, packet);
+            HexAPI.instance().sendPacketToPlayer(this.caster, packet);
+            HexAPI.instance().sendPacketTracking(this.caster, packet);
         }
 
     }
@@ -53,7 +53,7 @@ public class GunEnv extends PlayerBasedCastEnv {
     }
 
     @Override
-    protected List<ItemStack> getUsableStacks(StackDiscoveryMode mode) {
+    public List<ItemStack> getUsableStacks(StackDiscoveryMode mode) {
         return super.getUsableStacks(mode);
     }
 
@@ -65,12 +65,12 @@ public class GunEnv extends PlayerBasedCastEnv {
     @Override
     public FrozenPigment getPigment() {
         var casterStack = this.caster.getItemInHand(this.castingHand);
-        var casterHexHolder = IXplatAbstractions.INSTANCE.findHexHolder(casterStack);
+        var casterHexHolder = HexAPI.instance().findHexHolder(casterStack);
         if (casterHexHolder == null)
-            return IXplatAbstractions.INSTANCE.getPigment(this.caster);
+            return HexAPI.instance().getPigment(this.caster);
         var hexHolderPigment = casterHexHolder.getPigment();
         if (hexHolderPigment != null)
             return hexHolderPigment;
-        return IXplatAbstractions.INSTANCE.getPigment(this.caster);
+        return HexAPI.instance().getPigment(this.caster);
     }
 }

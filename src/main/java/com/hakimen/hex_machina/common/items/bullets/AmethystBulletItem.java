@@ -1,75 +1,18 @@
 package com.hakimen.hex_machina.common.items.bullets;
-
-import at.petrak.hexcasting.api.casting.iota.Iota;
-import at.petrak.hexcasting.api.casting.iota.IotaType;
-import at.petrak.hexcasting.api.item.IotaHolderItem;
-import at.petrak.hexcasting.api.utils.NBTHelper;
-import at.petrak.hexcasting.common.lib.hex.HexIotaTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.*;
+import at.petrak.hexcasting.api.casting.iota.*;
+import com.hakimen.hex_machina.common.items.LegacyGunData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-
-public class AmethystBulletItem extends Item implements IotaHolderItem {
-    public AmethystBulletItem() {
-        super(new Item.Properties().stacksTo(1));
-    }
-
-    public static final String TAG_DATA = "data";
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
-        IotaHolderItem.appendHoverText(this, itemStack, list, tooltipFlag);
-        super.appendHoverText(itemStack, level, list, tooltipFlag);
-    }
-
-    @Override
-    public @Nullable CompoundTag readIotaTag(ItemStack stack) {
-        return NBTHelper.getCompound(stack, TAG_DATA);
-    }
-
-    @Override
-    public boolean writeable(ItemStack stack) {
-        return true;
-    }
-
-    public boolean hasData(ItemStack stack){
-        return NBTHelper.hasCompound(stack, TAG_DATA);
-    }
-
-    public List<Iota> getAsListOfIotas(ItemStack stack, ServerLevel level){
-        var patsTag = NBTHelper.getCompound(stack, TAG_DATA);
-
-
-        if (patsTag == null) {
-            return null;
-        }
-
-        var patternsList = patsTag.getList("hexcasting:data", Tag.TAG_COMPOUND);
-        var out = new ArrayList<Iota>();
-        for (var patTag : patternsList) {
-            CompoundTag tag = NBTHelper.getAsCompound(patTag);
-            out.add(IotaType.deserialize(tag, level));
-        }
-
-        return out;
-    }
-
-    @Override
-    public boolean canWrite(ItemStack stack, @Nullable Iota iota) {
-        return iota != null && iota.getType() == HexIotaTypes.LIST && writeable(stack);
-    }
-
-    @Override
-    public void writeDatum(ItemStack stack, @Nullable Iota iota) {
-        NBTHelper.putCompound(stack, TAG_DATA, IotaType.serialize(iota));
-    }
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+public class AmethystBulletItem extends Item implements at.petrak.hexcasting.api.item.IotaHolderItem {
+ public static final String TAG_DATA="data";
+ public AmethystBulletItem(Properties properties){super(properties.stacksTo(1));}
+ @Override public boolean writeable(ItemStack stack){return true;}
+ @Override public boolean canWrite(ItemStack stack,Iota iota){return iota instanceof ListIota;}
+ @Override public void writeDatum(ItemStack stack,Iota iota){stack.set(at.petrak.hexcasting.common.lib.HexDataComponents.IOTA_HOLDER_IOTA.get(),iota);}
+ public boolean hasData(ItemStack stack){return stack.has(at.petrak.hexcasting.common.lib.HexDataComponents.IOTA_HOLDER_IOTA.get());}
+ @Override public void inventoryTick(ItemStack stack,ServerLevel level,Entity entity,EquipmentSlot slot){LegacyGunData.restoreAmmo(stack,level);}
+ public java.util.List<Iota> getAsListOfIotas(ItemStack stack,ServerLevel level){LegacyGunData.restoreAmmo(stack,level);var i=readIota(stack);return i instanceof ListIota list?new java.util.ArrayList<>(list.getList()):null;}
+ @Override public void appendHoverText(ItemStack stack,Item.TooltipContext context,net.minecraft.world.item.component.TooltipDisplay display,java.util.function.Consumer<net.minecraft.network.chat.Component> text,TooltipFlag flag){var lines=new java.util.ArrayList<net.minecraft.network.chat.Component>();at.petrak.hexcasting.api.item.IotaHolderItem.appendHoverText(this,stack,lines,flag);lines.forEach(text);super.appendHoverText(stack,context,display,text,flag);}
 }

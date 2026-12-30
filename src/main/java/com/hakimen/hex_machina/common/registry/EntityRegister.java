@@ -2,7 +2,6 @@ package com.hakimen.hex_machina.common.registry;
 
 import com.hakimen.hex_machina.HexMachina;
 import com.hakimen.hex_machina.common.entity.BulletProjectile;
-import com.hakimen.hex_machina.common.entity.golem.HexGolem;
 import com.hakimen.hex_machina.common.utils.registration.IRegistry;
 import com.hakimen.hex_machina.common.utils.registration.Recorder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,7 +18,7 @@ public class EntityRegister implements IRegistry {
 
     public static final Supplier<EntityType<BulletProjectile>> BULLET_PROJECTILE = ENTITY_TYPES.register("bullet_projectile", () -> (EntityType<BulletProjectile>)(Object)EntityType.Builder.of(
             (entityType, level) -> new BulletProjectile(level), MobCategory.MISC
-    ).sized(0.25f,0.25f).build("bullet_projectile"));
+    ).sized(0.25f,0.25f).build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,net.minecraft.resources.Identifier.fromNamespaceAndPath(HexMachina.MODID,"bullet_projectile"))));
 
 //    public static final Supplier<EntityType<HexGolem>> HEX_GOLEM = ENTITY_TYPES.register("hex_golem", () -> EntityType.Builder.of(
 //            HexGolem::new, MobCategory.MISC

@@ -1,43 +1,43 @@
 package com.hakimen.hex_machina.client.menus;
 
 import com.hakimen.hex_machina.common.container.NonEmptyContainer;
+import com.hakimen.hex_machina.common.items.GunData;
 import com.hakimen.hex_machina.common.items.bullets.AmethystBulletItem;
 import com.hakimen.hex_machina.common.registry.ContainerRegister;
 import com.hakimen.hex_machina.common.registry.ItemRegister;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import static com.hakimen.hex_machina.common.items.HexGunItem.*;
 
 public class GunMenu extends AbstractContainerMenu {
 
-    ItemStack gun;
-    Container playerInventory;
-    SimpleContainer gunContainer;
-
-    int currentBullet;
+    private final Player owner;
+    private final NonEmptyContainer gunContainer = new NonEmptyContainer(MAX_COUNT);
+    private InteractionHand hand;
+    private ItemStack gun;
+    private ItemContainerContents observedContents;
+    private int currentBullet;
 
     public GunMenu(int pContainerId, Inventory pInventory, Player pPlayer) {
+        this(pContainerId, pInventory, pPlayer, pPlayer.getMainHandItem().is(ItemRegister.HEX_GUN.get())
+            ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
+    }
+
+    public GunMenu(int pContainerId, Inventory pInventory, Player pPlayer, InteractionHand hand) {
         super(ContainerRegister.GUN_MENU.get(), pContainerId);
-
-        playerInventory = pInventory;
-        gun = pPlayer.getMainHandItem().getItem().equals(ItemRegister.HEX_GUN.get()) ? pPlayer.getMainHandItem() : (pPlayer.getOffhandItem().getItem().equals(ItemRegister.HEX_GUN.get()) ? pPlayer.getOffhandItem() : ItemStack.EMPTY);
-
-
-        ListTag tag = gun.getOrCreateTag().getList(GUN_DATA, Tag.TAG_COMPOUND);
-        gunContainer = new NonEmptyContainer(6);
-
-        if (!tag.isEmpty()) {
-            gunContainer.fromTag(tag);
-        }
+        owner = pPlayer;
+        var held = owner.getItemInHand(hand);
+        bind(hand, held.is(ItemRegister.HEX_GUN.get()) ? held : ItemStack.EMPTY);
         addSlot(new GunSlot(gunContainer, 0, 80, 19));
         addSlot(new GunSlot(gunContainer, 1, 113, 39));
         addSlot(new GunSlot(gunContainer, 2, 113, 77));
@@ -45,7 +45,7 @@ public class GunMenu extends AbstractContainerMenu {
         addSlot(new GunSlot(gunContainer, 4, 47, 77));
         addSlot(new GunSlot(gunContainer, 5, 47, 39));
 
-        layoutPlayerInventorySlots(8, 140);
+        layoutPlayerInventorySlots(pInventory, 8, 140);
 
         addDataSlot(new DataSlot() {
             @Override
@@ -59,7 +59,7 @@ public class GunMenu extends AbstractContainerMenu {
             }
         });
 
-        setData(0, gun.getOrCreateTag().getInt(BULLET_SLOT));
+        setData(0, currentBullet);
     }
 
     public ItemStack getGun() {
@@ -67,8 +67,27 @@ public class GunMenu extends AbstractContainerMenu {
     }
 
     public GunMenu setGun(ItemStack gun) {
-        this.gun = gun;
+        if (gun.is(ItemRegister.HEX_GUN.get())) {
+            for (var candidate : InteractionHand.values()) {
+                if (owner.getItemInHand(candidate) == gun) {
+                    bind(candidate, gun);
+                    break;
+                }
+            }
+        }
         return this;
+    }
+
+    private void bind(InteractionHand hand, ItemStack gun) {
+        this.hand = hand;
+        this.gun = gun;
+        observedContents = contents(gun);
+        gunContainer.fromGun(gun);
+        currentBullet = Math.clamp(GunData.slot(gun), 0, MAX_COUNT - 1);
+    }
+
+    private static ItemContainerContents contents(ItemStack gun) {
+        return gun.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
     }
 
     public int getCurrentBullet() {
@@ -92,7 +111,7 @@ public class GunMenu extends AbstractContainerMenu {
         return index;
     }
 
-    private void layoutPlayerInventorySlots(int leftCol, int topRow) {
+    private void layoutPlayerInventorySlots(Container playerInventory, int leftCol, int topRow) {
         // Player inventory
         addSlotBox(playerInventory, 9, leftCol, topRow, 9, 18, 3, 18);
 
@@ -102,39 +121,49 @@ public class GunMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        int size = 6;
-        ItemStack stack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
-        if (slot != null && slot.hasItem()) {
-            ItemStack stack1 = slot.getItem();
-            stack = stack1.copy();
-            if (i < size && !this.moveItemStackTo(stack1, size, this.slots.size(), true)) {
-                slot.setChanged();
-                return ItemStack.EMPTY;
-            }
-            if (!this.moveItemStackTo(stack1, 0, size, false)) {
-                slot.setChanged();
-                return ItemStack.EMPTY;
-            }
-            if (stack1.isEmpty()) {
-                slot.mayPlace(ItemStack.EMPTY);
-                slot.setChanged();
-            }
-            if (stack1.getCount() == stack.getCount()) {
-                slot.setChanged();
-                return ItemStack.EMPTY;
-            } else {
-                slot.setChanged();
-            }
-        }
-        gunContainer.setChanged();
-        return stack;
+    public void clicked(int slot, int button, ContainerInput type, Player player) {
+        if (stillValid(player)) super.clicked(slot, button, type, player);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (!stillValid(player) || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        var slot = slots.get(index);
+        var moving = slot.getItem();
+        if (moving.isEmpty() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        if (index >= MAX_COUNT && !(moving.getItem() instanceof AmethystBulletItem)) return ItemStack.EMPTY;
+        var before = moving.copy();
+        boolean moved = index < MAX_COUNT
+            ? moveItemStackTo(moving, MAX_COUNT, slots.size(), true)
+            : moveItemStackTo(moving, 0, MAX_COUNT, false);
+        if (!moved || moving.getCount() == before.getCount()) return ItemStack.EMPTY;
+        if (moving.isEmpty()) slot.setByPlayer(ItemStack.EMPTY, before);
+        else slot.setChanged();
+        slot.onTake(player, moving);
+        return before;
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive();
+        return player == owner && player.isAlive() && (player.level().isClientSide()
+            || (!gun.isEmpty() && player.getItemInHand(hand) == gun && observedContents.equals(contents(gun))));
+    }
+
+    private void saveContents() {
+        if (owner.level().isClientSide() || !stillValid(owner)) return;
+        gunContainer.toGun(gun);
+        var current = contents(gun);
+        if (observedContents.equals(current)) return;
+        observedContents = current;
+        currentBullet = 0;
+        for (int i = 0; i < MAX_COUNT; i++) {
+            if (!gunContainer.getItem(i).isEmpty()) {
+                currentBullet = i;
+                break;
+            }
+        }
+        GunData.number(gun, BULLET_INDEX_COUNTER, 0);
+        GunData.number(gun, BULLET_SLOT, currentBullet);
     }
 
     class GunSlot extends Slot {
@@ -150,20 +179,8 @@ public class GunMenu extends AbstractContainerMenu {
 
         @Override
         public void setChanged() {
-            if(container instanceof NonEmptyContainer container){
-                gun.getOrCreateTag().put(GUN_DATA, container.createTag());
-                gun.getOrCreateTag().putInt(BULLET_INDEX_COUNTER, 0);
-                for (int i = 0; i < container.items.size(); i++) {
-                    if(!container.getItem(i).isEmpty()){
-                        gun.getOrCreateTag().putInt(BULLET_SLOT, i );
-                        break;
-                    }
-                }
-
-
-                currentBullet = gun.getOrCreateTag().getInt(BULLET_SLOT);
-            }
             super.setChanged();
+            saveContents();
         }
     }
 

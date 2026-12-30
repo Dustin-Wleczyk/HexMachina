@@ -1,25 +1,6 @@
 package com.hakimen.hex_machina.mixin;
-
-import com.hakimen.hex_machina.common.registry.ItemRegister;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-@Mixin(PlayerRenderer.class)
+@org.spongepowered.asm.mixin.Mixin(net.minecraft.client.renderer.entity.player.AvatarRenderer.class)
 public class GetArmPoseMixin {
-
-    @Inject(at = @At("RETURN"), method = "getArmPose", cancellable = true)
-    private static void getArmPose(AbstractClientPlayer abstractClientPlayer, InteractionHand interactionHand, CallbackInfoReturnable<HumanoidModel.ArmPose> cir) {
-        ItemStack itemStack = abstractClientPlayer.getItemInHand(interactionHand);
-
-        if(itemStack.is(ItemRegister.HEX_GUN.get()) && !abstractClientPlayer.swinging){
-            cir.setReturnValue(HumanoidModel.ArmPose.CROSSBOW_HOLD);
-        }
-    }
+ @org.spongepowered.asm.mixin.injection.Inject(method="getArmPose(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",at=@org.spongepowered.asm.mixin.injection.At("RETURN"),cancellable=true)
+ private static void gunPose(net.minecraft.world.entity.Avatar avatar,net.minecraft.world.item.ItemStack stack,net.minecraft.world.InteractionHand hand,org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.model.HumanoidModel.ArmPose> cir){if(stack.is(com.hakimen.hex_machina.common.registry.ItemRegister.HEX_GUN.get())&&!avatar.isSwinging())cir.setReturnValue(net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD);}
 }
